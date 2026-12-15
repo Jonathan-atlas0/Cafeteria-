@@ -20,26 +20,11 @@ O Cafezin foi desenvolvido em PHP com PostgreSQL e uma interface responsiva em H
 - Logs estruturados com Monolog
 - Dashboard e datasource provisionados no Grafana
 
-## Imagens do projeto
+## Dashboard do Grafana
 
-<p align="center">
-  <img src="./img/home-img.jpg" alt="Página inicial da cafeteria" width="49%">
-  <img src="./img/cafe-login2.jpg" alt="Tela de login" width="49%">
-</p>
+Captura do dashboard de observabilidade focada nos pedidos e na latência, com métricas de quatro pedidos de demonstração finalizados.
 
-<p align="center">
-  <img src="./img/B-cafe.jpg" alt="Ambiente e café da cafeteria" width="49%">
-  <img src="./img/about-img.jpg" alt="Sobre o café" width="49%">
-</p>
-
-<p align="center">
-  <img src="./img/menu-1.png" alt="Capuccino" width="16%">
-  <img src="./img/menu-2.png" alt="Mocha" width="16%">
-  <img src="./img/menu-3.png" alt="Macchiato" width="16%">
-  <img src="./img/menu-4.png" alt="Expresso" width="16%">
-  <img src="./img/menu-5.png" alt="Leite e Caramelo" width="16%">
-  <img src="./img/menu-6.png" alt="Café Preto" width="16%">
-</p>
+![Dashboard de observabilidade do Cafezin no Grafana](./screenshots/grafana-dashboard.png)
 
 ## Tecnologias
 
@@ -108,7 +93,6 @@ docker-compose ps
 | PostgreSQL | `cafeteria` | `cafeteria123` |
 | pgAdmin | `admin@cafeteria.com` | `admin123` |
 
-> Altere todas as credenciais antes de usar o projeto em produção.
 
 ## Executando sem Docker
 
