@@ -1,80 +1,248 @@
-# Cafeteria — API e App
+# Cafezin — Sistema para Cafeteria
 
-Visão geral
-- Projeto PHP/Apache com APIs para gestão de estoque, pagamentos e frontend estático.
-- Usa PostgreSQL e logs estruturados (Monolog) via Docker Compose.
+Aplicação web completa para gerenciamento de pedidos de uma cafeteria. O projeto inclui catálogo de produtos, carrinho, login, pagamento, painel administrativo, estoque, monitoramento e observabilidade.
 
-Requisitos
-- Docker e Docker Compose (ou Docker Desktop) instalados.
-- (Opcional) PHP CLI para testes locais sem Docker.
+## Visão geral
 
-Rodando com Docker (recomendado)
-1. Build e subir serviços:
-```bash
-docker-compose build --no-cache app
-docker-compose up -d
+O Cafezin foi desenvolvido em PHP com PostgreSQL e uma interface responsiva em HTML e CSS. Também inclui Redis, Prometheus e Grafana para métricas da aplicação.
+
+### Funcionalidades
+
+- Catálogo com seis opções de café
+- Login de usuário
+- Carrinho de compras
+- Pagamento por PIX, cartão ou dinheiro
+- Finalização e histórico de pedidos
+- Painel administrativo
+- Controle de estoque
+- Métricas HTTP, banco de dados e pedidos
+- Health checks para liveness e readiness
+- Logs estruturados com Monolog
+- Dashboard e datasource provisionados no Grafana
+
+## Imagens do projeto
+
+<p align="center">
+  <img src="./img/home-img.jpg" alt="Página inicial da cafeteria" width="49%">
+  <img src="./img/cafe-login2.jpg" alt="Tela de login" width="49%">
+</p>
+
+<p align="center">
+  <img src="./img/B-cafe.jpg" alt="Ambiente e café da cafeteria" width="49%">
+  <img src="./img/about-img.jpg" alt="Sobre o café" width="49%">
+</p>
+
+<p align="center">
+  <img src="./img/menu-1.png" alt="Capuccino" width="16%">
+  <img src="./img/menu-2.png" alt="Mocha" width="16%">
+  <img src="./img/menu-3.png" alt="Macchiato" width="16%">
+  <img src="./img/menu-4.png" alt="Expresso" width="16%">
+  <img src="./img/menu-5.png" alt="Leite e Caramelo" width="16%">
+  <img src="./img/menu-6.png" alt="Café Preto" width="16%">
+</p>
+
+## Tecnologias
+
+| Categoria | Tecnologias |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript |
+| Backend | PHP 8.2, Apache |
+| Banco de dados | PostgreSQL 16 |
+| Cache e métricas | Redis 7 |
+| Observabilidade | Prometheus, Grafana, Monolog |
+| Containerização | Docker e Docker Compose |
+| Dependências PHP | Composer |
+| Testes | Jest |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    U[Usuário] --> A[Aplicação PHP / Apache]
+    A --> P[(PostgreSQL)]
+    A --> R[(Redis)]
+    A -->|Métricas| M[/metrics.php/]
+    M --> PR[Prometheus]
+    PR --> G[Grafana]
+    ADM[pgAdmin] --> P
 ```
-2. Checar containers:
+
+## Pré-requisitos
+
+- Docker
+- Docker Compose ou Docker Desktop
+- PHP 8.2 ou superior, opcional para execução local
+- Composer, opcional para execução local
+
+## Executando com Docker
+
+Na raiz do projeto, execute:
+
+```bash
+docker-compose up -d --build
+```
+
+Confira o estado dos containers:
+
 ```bash
 docker-compose ps
 ```
-3. Verificar módulos PHP dentro do container `app` (confirma `pdo_pgsql`):
+
+### Aplicações disponíveis
+
+| Serviço | URL |
+|---|---|
+| Sistema | http://localhost:8080 |
+| Grafana | http://localhost:3000 |
+| Prometheus | http://localhost:9090 |
+| pgAdmin | http://localhost:8081 |
+| Métricas da aplicação | http://localhost:8080/metrics.php |
+| Health check liveness | http://localhost:8080/health.php?live=1 |
+| Health check readiness | http://localhost:8080/health.php |
+
+### Credenciais padrão
+
+| Serviço | Usuário | Senha |
+|---|---|---|
+| Grafana | `admin` | `cafeteria123` |
+| PostgreSQL | `cafeteria` | `cafeteria123` |
+| pgAdmin | `admin@cafeteria.com` | `admin123` |
+
+> Altere todas as credenciais antes de usar o projeto em produção.
+
+## Executando sem Docker
+
+Instale as dependências PHP:
+
 ```bash
-docker-compose exec app php -m
+composer install
 ```
 
-Observabilidade
-- Prometheus coleta as métricas da aplicação a cada 5 segundos; o Redis mantém os valores entre requisições PHP.
-- Grafana: http://localhost:3000 (usuário `admin`, senha inicial `cafeteria123`).
-- O dashboard provisionado mostra pedidos finalizados nos últimos 5 minutos e o total acumulado.
-- Prometheus: http://localhost:9090.
+Configure um PostgreSQL compatível e ajuste as variáveis de conexão em `Conexao.php` ou pelas variáveis de ambiente utilizadas pela aplicação.
 
-Seed (popular estoque)
-- Endpoint para inserir itens de exemplo (insere apenas se não existirem):
-  - `GET http://localhost:8080/api/estoque.php?seed=1`
+Inicie o servidor PHP integrado:
 
-Exemplo (curl):
-```bash
-curl -sS "http://localhost:8080/api/estoque.php?seed=1" | jq
-```
-
-API de Estoque (`api/estoque.php`)
-- GET /api/estoque.php -> lista todos os produtos
-- GET /api/estoque.php?produto=Nome -> busca um produto
-- POST /api/estoque.php (JSON body: `{ "produto": "Nome", "quantidade": 5 }`) -> cria/atualiza
-- PATCH /api/estoque.php?produto=Nome (JSON body: `{ "delta": -1 }`) -> ajusta quantidade
-- DELETE /api/estoque.php?produto=Nome -> remove produto
-
-A tabela usada é `Estoque` no banco `Cafeteria` (serviço `db` - Postgres).
-
-Acessando o banco
-- Consultar com `psql` dentro do container:
-```bash
-docker-compose exec db psql -U cafeteria -d Cafeteria -c "SELECT id, produto, quantidade FROM estoque ORDER BY id;"
-```
-- Abrir psql interativo:
-```bash
-docker-compose exec db psql -U cafeteria -d Cafeteria
-# então: SELECT * FROM estoque;
-```
-- pgAdmin disponível em: http://localhost:8081
-
-Rodar localmente sem Docker (rápido)
-- Você pode iniciar o servidor PHP embutido (apenas para testes leves):
 ```bash
 php -S localhost:8000 -t .
-# então acessar http://localhost:8000/api/estoque.php?seed=1
 ```
 
-Logs
-- Logs em JSON gravados em `logs/` (Monolog, ver `observability/LoggerService.php`).
-- Health check: `GET /health.php` (readiness) e `GET /health.php?live=1` (liveness).
+Acesse: http://localhost:8000
 
-Alterações que fiz na workspace
-- Adicionei `?seed=1` em `api/estoque.php` para popular o estoque com itens de menu (Capucino, Mocha, Macchiato, Expresso, Leite e Caramelo, Cafe, etc.).
+## Populando o estoque
 
-Próximos passos sugeridos
-- Adicionar endpoint para reset/flush de estoque (`/api/estoque.php?reset=1`) se desejar re-seed fácil.
-- Adicionar testes automatizados que validem o fluxo de seed e CRUD.
+O endpoint de estoque pode inserir os produtos iniciais sem substituir registros existentes:
 
-Se quiser, eu adiciono um endpoint de reset agora e gero exemplos de requisições para integração contínua.
+```bash
+curl "http://localhost:8080/api/estoque.php?seed=1"
+```
+
+## API de estoque
+
+Base: `/api/estoque.php`
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/api/estoque.php` | Lista todos os produtos |
+| `GET` | `/api/estoque.php?produto=Capuccino` | Busca um produto |
+| `POST` | `/api/estoque.php` | Cria ou atualiza um item |
+| `PATCH` | `/api/estoque.php?produto=Capuccino` | Ajusta a quantidade |
+| `DELETE` | `/api/estoque.php?produto=Capuccino` | Remove um produto |
+| `GET` | `/api/estoque.php?seed=1` | Popula o estoque inicial |
+
+Exemplo de criação:
+
+```bash
+curl -X POST "http://localhost:8080/api/estoque.php" \
+  -H "Content-Type: application/json" \
+  -d '{"produto":"Capuccino","quantidade":20}'
+```
+
+Exemplo de ajuste:
+
+```bash
+curl -X PATCH "http://localhost:8080/api/estoque.php?produto=Capuccino" \
+  -H "Content-Type: application/json" \
+  -d '{"delta":-1}'
+```
+
+## API de pagamentos
+
+A API de pagamentos está disponível em `api/pagamentocontroller.php`.
+
+Métodos de pagamento aceitos pela aplicação:
+
+- PIX
+- Cartão
+- Dinheiro
+
+## Acessando o PostgreSQL
+
+Consulta direta pelo Docker:
+
+```bash
+docker-compose exec db psql -U cafeteria -d Cafeteria \
+  -c "SELECT id, produto, quantidade FROM estoque ORDER BY id;"
+```
+
+Abrir o terminal interativo:
+
+```bash
+docker-compose exec db psql -U cafeteria -d Cafeteria
+```
+
+## Testes
+
+Os testes ficam na pasta `cafeteria_test`.
+
+```bash
+cd cafeteria_test
+npm install
+npm test
+```
+
+Para gerar o relatório de cobertura:
+
+```bash
+npm run test:coverage
+```
+
+## Monitoramento
+
+- Prometheus coleta métricas da aplicação a cada cinco segundos
+- Redis compartilha e preserva métricas entre requisições PHP
+- Grafana usa o Prometheus como datasource
+- Métricas incluem requisições HTTP, pedidos, latência e erros de dependências
+- Logs JSON são gravados em `logs/`
+
+## Estrutura principal
+
+```text
+.
+├── api/                 # APIs de estoque e pagamento
+├── cafeteria_test/      # Configuração e testes Jest
+├── cqrs/                # Comandos, consultas e handlers
+├── img/                 # Imagens e ícones da interface
+├── infra/               # Configuração do Prometheus e Grafana
+├── observability/       # Logs, métricas e resiliência
+├── cache/               # Integração com Redis
+├── index.html           # Página inicial
+├── menu.php             # Cardápio
+├── carrinho.php         # Carrinho
+├── Pagamento.php        # Pagamento
+├── painel.php           # Painel administrativo
+├── api/estoque.php      # Gestão de estoque
+├── docker-compose.yml   # Infraestrutura dos serviços
+└── dockerfile           # Construção da aplicação PHP
+```
+
+## Encerrando os containers
+
+```bash
+docker-compose down
+```
+
+Para remover também os volumes e dados persistidos:
+
+```bash
+docker-compose down -v
+```
