@@ -15,6 +15,9 @@ RUN apt-get update && apt-get install -y \
  && docker-php-ext-install pdo pdo_pgsql pgsql gd zip \
  && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+RUN pecl install redis \
+ && docker-php-ext-enable redis
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN a2enmod rewrite
@@ -29,16 +32,16 @@ RUN cp "$PHP_INI_DIR/php.ini-development" "$PHP_INI_DIR/php.ini" \
 WORKDIR /var/www/html
 
 # Copia só o composer.json primeiro para aproveitar cache de layers
-COPY composer.json ./
+COPY composer.json composer.lock ./
 
 # Instala dependências antes de copiar o resto do código
-RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-scripts || true
+RUN composer install --no-interaction --prefer-dist --no-autoloader --no-scripts
 
 # Agora copia o restante do projeto com dono correto (evita chown recursivo lento)
 COPY --chown=www-data:www-data . .
 
 # Regenera autoload com o código completo
-RUN composer dump-autoload --optimize || true
+RUN composer dump-autoload --optimize
 
 EXPOSE 80
 

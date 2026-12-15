@@ -6,7 +6,7 @@
  * Equivalente ao app.UseMetricServer() do prometheus-net (.NET).
  *
  * Expõe métricas no formato Prometheus (OpenMetrics / text),
- * consumido pelo container Prometheus a cada 15s (prometheus.yml).
+ * consumido pelo container Prometheus a cada 5s (prometheus.yml).
  *
  * Métricas disponíveis:
  *   cafeteria_pedidos_criados_total{status}          → Counter

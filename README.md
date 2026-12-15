@@ -23,6 +23,12 @@ docker-compose ps
 docker-compose exec app php -m
 ```
 
+Observabilidade
+- Prometheus coleta as métricas da aplicação a cada 5 segundos; o Redis mantém os valores entre requisições PHP.
+- Grafana: http://localhost:3000 (usuário `admin`, senha inicial `cafeteria123`).
+- O dashboard provisionado mostra pedidos finalizados nos últimos 5 minutos e o total acumulado.
+- Prometheus: http://localhost:9090.
+
 Seed (popular estoque)
 - Endpoint para inserir itens de exemplo (insere apenas se não existirem):
   - `GET http://localhost:8080/api/estoque.php?seed=1`

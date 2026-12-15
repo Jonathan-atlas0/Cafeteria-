@@ -3,14 +3,14 @@
   "uid": "cafeteria-obs",
   "schemaVersion": 36,
   "version": 1,
-  "refresh": "15s",
+  "refresh": "5s",
   "time": { "from": "now-1h", "to": "now" },
   "panels": [
     {
       "id": 1,
       "title": "Taxa de Pedidos Criados (por minuto)",
       "type": "timeseries",
-      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 4, "w": 12, "h": 8 },
       "targets": [
         {
           "expr": "rate(cafeteria_pedidos_criados_total[1m]) * 60",
@@ -23,7 +23,7 @@
       "id": 2,
       "title": "Latência P95 de Criação de Pedido",
       "type": "timeseries",
-      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 4, "w": 12, "h": 8 },
       "targets": [
         {
           "expr": "histogram_quantile(0.95, rate(cafeteria_pedido_criacao_duracao_segundos_bucket[5m]))",
@@ -41,7 +41,7 @@
       "id": 3,
       "title": "Requisições HTTP por Status Code",
       "type": "timeseries",
-      "gridPos": { "x": 0, "y": 8, "w": 12, "h": 8 },
+      "gridPos": { "x": 0, "y": 12, "w": 12, "h": 8 },
       "targets": [
         {
           "expr": "rate(cafeteria_http_requests_total[1m]) * 60",
@@ -54,7 +54,7 @@
       "id": 4,
       "title": "Pedidos Ativos (Gauge)",
       "type": "stat",
-      "gridPos": { "x": 12, "y": 8, "w": 6, "h": 4 },
+      "gridPos": { "x": 12, "y": 12, "w": 6, "h": 4 },
       "targets": [
         {
           "expr": "cafeteria_pedidos_ativos",
@@ -67,11 +67,37 @@
       "id": 5,
       "title": "Erros por Dependência",
       "type": "timeseries",
-      "gridPos": { "x": 12, "y": 12, "w": 12, "h": 8 },
+      "gridPos": { "x": 12, "y": 16, "w": 12, "h": 8 },
       "targets": [
         {
           "expr": "rate(cafeteria_dependency_errors_total[5m]) * 60",
           "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Pedidos finalizados nos últimos 5 minutos",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "sum(increase(cafeteria_pedidos_criados_total{status=\"Finalizado\"}[5m]))",
+          "legendFormat": "Últimos 5 min",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Total de pedidos finalizados",
+      "type": "stat",
+      "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+      "targets": [
+        {
+          "expr": "sum(cafeteria_pedidos_criados_total{status=\"Finalizado\"})",
+          "legendFormat": "Total",
           "refId": "A"
         }
       ]

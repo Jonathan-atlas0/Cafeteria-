@@ -3,7 +3,9 @@
     "description": "Cafeteria (PHP + PostgreSQL)",
     "require": {
         "php": ">=8.2",
-        "monolog/monolog": "^3.5"
+        "ext-redis": "*",
+        "monolog/monolog": "^3.5",
+        "promphp/prometheus_client_php": "^2.10"
     },
     "autoload": {
         "classmap": [
