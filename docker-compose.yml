@@ -5,7 +5,7 @@ version: '3.8'
 #
 # Containers adicionados em relação à versão original:
 #   redis     → storage de métricas Prometheus + estado do Circuit Breaker
-#   prometheus → coleta /metrics.php a cada 15s
+#   prometheus → coleta /metrics.php a cada 5s
 #   grafana   → dashboards com PromQL (taxa de pedidos, latência P95, etc.)
 # ═══════════════════════════════════════════════════════════════════════════════
 
@@ -103,7 +103,7 @@ services:
     networks:
       - cafeteria_network
 
-  # ── Prometheus — coleta /metrics.php a cada 15s ─────────────────────────────
+  # ── Prometheus — coleta /metrics.php a cada 5s ──────────────────────────────
   # Idêntico ao container da Aula 11 (GestaoPedidos), apenas target diferente
   prometheus:
     image: prom/prometheus:latest

@@ -20,7 +20,7 @@ use Prometheus\Histogram;
  *     como storage compartilhado para acumular valores entre requests.
  *
  * Endpoint /metrics.php expõe no formato Prometheus (OpenMetrics),
- * consumido pelo Prometheus a cada 15s conforme prometheus.yml.
+ * consumido pelo Prometheus a cada 5s conforme prometheus.yml.
  */
 class MetricsService
 {
@@ -146,7 +146,7 @@ class MetricsService
     }
 
     // ── Renderiza o endpoint /metrics ────────────────────────────────────
-    // Consumido pelo Prometheus a cada 15s (prometheus.yml)
+    // Consumido pelo Prometheus a cada 5s (prometheus.yml)
 
     public static function render(): string
     {
